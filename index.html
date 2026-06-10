@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>我的迷你 VS Code</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1e1e1e;
+            overflow: hidden;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        /* 功能選單列 */
+        #menu-bar {
+            height: 40px;
+            background-color: #2d2d2d;
+            display: flex;
+            align-items: center;
+            padding: 0 10px;
+            border-bottom: 1px solid #3c3c3c;
+            gap: 8px;
+        }
+        .title {
+            color: #aaaaaa;
+            font-size: 13px;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        .btn {
+            background-color: #3c3c3c;
+            color: #ffffff;
+            border: none;
+            padding: 6px 12px;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+        .btn:hover {
+            background-color: #007acc;
+        }
+        .btn-save {
+            background-color: #0e639c;
+        }
+        .btn-save:hover {
+            background-color: #1177bb;
+        }
+        #editor-container {
+            width: 100%;
+            height: calc(100% - 41px);
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.6/require.min.js"></script>
+</head>
+<body>
+
+    <div id="menu-bar">
+        <span class="title">💻 Mini VS Code (Desktop)</span>
+        <button class="btn" onclick="createNewProject()">✨ 創建專案</button>
+        <button class="btn" onclick="triggerImport()">📂 匯入專案</button>
+        <button class="btn" onclick="exportProject()">📤 匯出專案</button>
+        <button class="btn btn-save" onclick="saveChanges()">💾 儲存變更</button>
+        
+        <input type="file" id="file-input" style="display: none;" onchange="importProject(this)">
+    </div>
+    
+    <div id="editor-container"></div>
+
+    <script>
+        var myEditor;
+
+        require.config({ paths: { 'vs': 'https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.39.0/min/vs' }});
+
+        require(['vs/editor/editor.main'], function() {
+            myEditor = monaco.editor.create(document.getElementById('editor-container'), {
+                value: '// 恭喜你！這是一個真正的桌面軟體視窗！\n// 你已經成功把 Monaco 編輯器打包進來了。',
+                language: 'javascript',
+                theme: 'vs-dark',
+                fontSize: 15,
+                automaticLayout: true
+            });
+        });
+
+        function createNewProject() {
+            if (confirm("確定要創建新專案嗎？這會清空目前的內容！")) {
+                myEditor.setValue(['// 新建立的桌面專案', 'console.log("Hello from Desktop app!");'].join('\n'));
+            }
+        }
+
+        function triggerImport() {
+            document.getElementById('file-input').click();
+        }
+
+        function importProject(input) {
+            var file = input.files[0];
+            if (!file) return;
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                myEditor.setValue(e.target.result);
+                alert("成功匯入: " + file.name);
+            };
+            reader.readAsText(file);
+            input.value = '';
+        }
+
+        function exportProject() {
+            var codeContent = myEditor.getValue();
+            var blob = new Blob([codeContent], { type: "text/plain;charset=utf-8" });
+            var downloadLink = document.createElement("a");
+            downloadLink.download = "desktop_project.js";
+            downloadLink.href = window.URL.createObjectURL(blob);
+            downloadLink.style.display = "none";
+            document.body.appendChild(downloadLink);
+            downloadLink.click();
+            document.body.removeChild(downloadLink);
+        }
+
+        function saveChanges() {
+            var codeContent = myEditor.getValue();
+            localStorage.setItem('desktop_saved_code', codeContent);
+            alert("💾 變更已儲存到軟體本機快取中！");
+        }
+    </script>
+
+</body>
+</html>
